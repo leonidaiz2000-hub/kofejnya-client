@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#2E7D32">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кофейня Лесная</title>
+
+<style>
+:root { 
+    --forest-green: #2E7D32; 
+    --coffee-brown: #8D6E63; 
+    --light-forest: #A5D6A7;
+    --gold: #D4AF37;
+    --shadow: 0 10px 30px rgba(46,125,50,0.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { 
+    font-family: 'Segoe UI', sans-serif; 
+    background: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 50%, #A5D6A7 100%);
+    min-height: 100vh;
+}
+header { 
+    background: linear-gradient(135deg, var(--forest-green), var(--coffee-brown));
+    color: white; padding: 25px; text-align: center; 
+    box-shadow: var(--shadow);
+}
+nav { 
+    display: flex; background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px); box-shadow: var(--shadow);
+    position: sticky; top: 0; z-index: 100;
+    border-radius: 0 0 20px 20px;
+}
+nav button { 
+    flex: 1; padding: 20px; border: none; 
+    background: none; font-size: 16px; cursor: pointer; 
+    transition: all 0.3s; position: relative;
+}
+nav button.active { 
+    background: linear-gradient(135deg, var(--forest-green), #4CAF50);
+    color: white; transform: translateY(-2px);
+}
+.menu-grid { 
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+    gap: 25px; padding: 30px 20px;
+}
+.menu-item { 
+    background: rgba(255,255,255,0.9); border-radius: 25px; 
+    padding: 30px 20px; text-align: center; box-shadow: var(--shadow);
+    cursor: pointer; transition: all 0.4s; border: 1px solid rgba(255,255,255,0.3);
+}
+.menu-item:hover { 
+    transform: translateY(-12px) scale(1.02); 
+    box-shadow: 0 20px 50px rgba(46,125,50,0.4);
+}
+.menu-item h3 { color: var(--coffee-brown); margin: 15px 0; font-size: 22px; }
+.menu-item .price { 
+    font-size: 28px; font-weight: 800; 
+    background: linear-gradient(135deg, var(--forest-green), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.cart-item { 
+    background: rgba(255,255,255,0.95); margin: 20px 0; 
+    padding: 25px; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    display: flex; justify-content: space-between; align-items: center;
+    border-left: 5px solid var(--forest-green);
+}
+.total { font-size: 28px; font-weight: bold; text-align: center; 
+         margin: 30px 0; color: var(--forest-green); }
+button { 
+    background: linear-gradient(135deg, var(--forest-green), #4CAF50);
+    color: white; border: none; padding: 15px 30px; 
+    border-radius: 25px; font-size: 16px; cursor: pointer; 
+    width: 100%; margin: 10px 0; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    transition: all 0.3s;
+}
+button:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+.section { display: none; padding: 20px; min-height: 80vh; }
+.section.active { display: block; }
+.phone-input { 
+    width: 80%; max-width: 350px; padding: 20px; 
+    font-size: 18px; border: 3px solid var(--forest-green); 
+    border-radius: 30px; margin: 20px 0; background: rgba(255,255,255,0.9);
+}
+#quiz button { background: linear-gradient(135deg, var(--coffee-brown), #A1887F); 
+               margin: 15px 10px; width: auto; display: inline-block; padding: 15px 30px; }
+.auth-screen { text-align: center; padding: 100px 20px; }
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--forest-green), #4CAF50); border-radius: 10px; }
+</style>
+
+
+</head>
+<body>
+    <!-- Авторизация -->
+    <div id="auth" class="auth-screen">
+        <h1>🌲 Кофейня Лесная</h1>
+        <p>📱 Введите номер телефона</p>
+        <input type="tel" id="phone" class="phone-input" placeholder="+7 (999) 123-45-67">
+        <button onclick="login()">Войти</button>
+    </div>
+
+    <!-- Приложение -->
+    <header id="header" style="display:none;">
+        <h1>☕ <span id="userName"></span></h1>
+    </header>
+    
+    <nav id="nav" style="display:none;">
+        <button onclick="showSection('recommend')" class="active">🎯 Рекомендации</button>
+        <button onclick="showSection('menu')">☕ Меню</button>
+        <button onclick="showSection('cart')">🛒 <span id="cartCount">0</span></button>
+        <button onclick="showSection('orders')">📋 Заказы</button>
+    </nav>
+
+    <div id="app" style="display:none;">
+        <!-- Рекомендации по ТЗ -->
+        <div id="recommend" class="section active">
+            <h2>Что хотите сегодня? 🌿</h2>
+            <div id="quiz" style="text-align:center;">
+                <button onclick="answerQuiz('strong')">💪 Крепкий кофе</button><br>
+                <button onclick="answerQuiz('sweet')">🍰 Сладкое</button><br>
+                <button onclick="answerQuiz('light')">🍃 Легкое</button>
+            </div>
+            <div id="recommendations" style="margin-top:30px;"></div>
+        </div>
+
+        <!-- Меню с БЖУ -->
+        <div id="menu" class="section">
+            <input type="text" id="search" placeholder="🔍 Поиск по меню..." oninput="filterMenu()" style="width:100%; padding:15px; margin-bottom:20px; border:2px solid var(--forest-green); border-radius:25px; font-size:16px;">
+            <div class="menu-grid" id="menuGrid"></div>
+        </div>
+
+        <!-- Корзина -->
+        <div id="cart" class="section">
+            <h2>🛒 Корзина</h2>
+            <div id="cartList"></div>
+            <div class="total">Итого: <span id="totalPrice">0</span> ₽</div>
+            <input type="datetime-local" id="pickupTime" style="width:100%; padding:15px; margin:10px 0; border:2px solid var(--forest-green); border-radius:10px;">
+            <button onclick="placeOrder()">📦 Оформить заказ</button>
+        </div>
+
+        <!-- Заказы -->
+        <div id="orders" class="section">
+            <h2>📋 Мои заказы</h2>
+            <div id="ordersList">Загрузка...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let cart = [];
+        let menuItems = [];
+        let orders = [];
+
+        // 📋 Авторизация по ТЗ
+        async function login() {
+            const phone = document.getElementById('phone').value.replace(/\D/g,'');
+            if(phone.length < 10) return alert('📱 Введите полный номер');
+            
+            try {
+                const response = await fetch('http://localhost:3000/auth', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({phone: '+7'+phone})
+                });
+                currentUser = await response.json();
+                
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('auth').style.display = 'none';
+                document.getElementById('header').style.display = 'block';
+                document.getElementById('nav').style.display = 'flex';
+                document.getElementById('app').style.display = 'block';
+                
+                loadMenu();
+                loadOrders();
+            } catch(e) {
+                alert('❌ Ошибка сервера. Backend работает?');
+            }
+        }
+
+        // 📋 Загрузка меню с БЖУ
+        async function loadMenu() {
+            try {
+                const response = await fetch('http://localhost:3000/menu');
+                menuItems = await response.json();
+                renderMenu();
+            } catch(e) {
+                alert('❌ Меню недоступно');
+            }
+        }
+
+        function renderMenu(filter = '') {
+            const grid = document.getElementById('menuGrid');
+            grid.innerHTML = '';
+            const filtered = menuItems.filter(item => 
+                item.name.toLowerCase().includes(filter.toLowerCase())
+            );
+            
+            filtered.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'menu-item';
+                div.onclick = () => addToCart(item);
+                div.innerHTML = `
+                    <div style="font-size:48px;">☕</div>
+                    <h3>${item.name}</h3>
+                    <div style="font-size:20px; font-weight:bold; color:var(--forest-green);">${item.price}₽</div>
+                    <div class="nutrition">
+                        📊 ${item.calories}ккал | Б:${item.protein} Ж:${item.fat} У:${item.carbs}
+                    </div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        function filterMenu() {
+            const search = document.getElementById('search').value;
+            renderMenu(search);
+        }
+
+        // 📋 Рекомендательная система по ТЗ
+        function answerQuiz(type) {
+            const recs = menuItems.filter(item => {
+                if(type === 'strong' && item.name.includes('Эспрессо')) return true;
+                if(type === 'sweet' && item.category === 'dessert') return true;
+                if(type === 'light' && item.price < 150) return true;
+                return false;
+            });
+            
+            document.getElementById('recommendations').innerHTML = 
+                recs.map(item => `<div class="menu-item" onclick="addToCart(${item.id})" style="margin:15px 0;">
+                    <div style="font-size:36px;">☕</div>
+                    <h3>${item.name}</h3>
+                    <div>${item.price}₽</div>
+                </div>`).join('');
+        }
+
+        function addToCart(item) {
+            cart.push({...item, quantity: 1});
+            updateCart();
+            alert(`✅ ${item.name} добавлен в корзину!`);
+        }
+
+        function updateCart() {
+            document.getElementById('cartCount').textContent = cart.reduce((sum, i) => sum + i.quantity, 0);
+            const list = document.getElementById('cartList');
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('totalPrice').textContent = total;
+            
+            list.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <div>
+                        <strong>${item.name}</strong> x${item.quantity}<br>
+                        ${item.price}₽ x${item.quantity} = ${item.price*item.quantity}₽
+                    </div>
+                    <button onclick="removeFromCart(${index})" style="background:#f44336; padding:8px 16px; width:auto;">Удалить</button>
+                </div>
+            `).join('');
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        // 📋 Оформление заказа по ТЗ
+        async function placeOrder() {
+            if(cart.length === 0) return alert('🛒 Корзина пуста!');
+            const pickupTime = document.getElementById('pickupTime').value;
+            
+            try {
+                const response = await fetch('http://localhost:3000/orders', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        phone: currentUser.phone,
+                        items: cart,
+                        total: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+                        pickup_time: pickupTime
+                    })
+                });
+                const order = await response.json();
+                alert(`✅ Заказ #${order.id} принят! Статус: ${order.status}`);
+                cart = [];
+                updateCart();
+                loadOrders();
+            } catch(e) {
+                alert('❌ Ошибка отправки заказа');
+            }
+        }
+
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(section).classList.add('active');
+            event.target.classList.add('active');
+            
+            if(section === 'cart') updateCart();
+            if(section === 'menu') renderMenu();
+        }
+
+        async function loadOrders() {
+            try {
+                const response = await fetch('http://localhost:3000/orders');
+                orders = await response.json();
+                document.getElementById('ordersList').innerHTML = orders.map(order => `
+                    <div class="cart-item">
+                        <div>
+                            <strong>Заказ #${order.id}</strong><br>
+                            ${order.status} | ${new Date(order.created_at).toLocaleString()}
+                        </div>
+                    </div>
+                `).join('');
+            } catch(e) {}
+        }
+
+        // Enter для быстрого входа
+        document.getElementById('phone').addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') login();
+        });
+    </script>
+</body>
+</html>
